@@ -11,6 +11,8 @@
 //    linked group gets the same match_key (the group's alphabetically first address), so a donor
 //    who subscribed under a work address matches their donor record. Blank when no usable email.
 // 3. Donors only: adds `other_emails`, the row's other addresses, for person.additionalEmails.
+// 4. Addresses that reach the same mailbox (Gmail dots, +tags) share a match_key too, so one
+//    person written two ways counts once. One-letter typos are not merged.
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
@@ -64,13 +66,34 @@ function rowAddresses(row, spec) {
   return list;
 }
 
+/**
+ * The mailbox an address delivers to: +tags removed (an alias on most providers), and for
+ * Gmail, dots removed (Gmail ignores them) and googlemail.com treated as gmail.com.
+ * One-letter typos are not caught.
+ */
+function mailbox(address) {
+  let [local, domain] = address.split('@');
+  local = local.replace(/\+.*$/, '');
+  if (domain === 'gmail.com' || domain === 'googlemail.com') { local = local.replace(/\./g, ''); domain = 'gmail.com'; }
+  return `${local}@${domain}`;
+}
+
 const data = {};
+const firstByMailbox = new Map();
+let nearDuplicateAddresses = 0;
 for (const [name, spec] of Object.entries(FILES)) {
   data[name] = await readCsv(path.join(root, 'data', 'raw', `${name}.csv`));
   for (const row of data[name].rows) {
     const list = rowAddresses(row, spec);
     list.forEach((a) => find(a));
     for (let i = 1; i < list.length; i++) union(list[0], list[i]);
+    // 4. Near duplicates: addresses that reach the same mailbox are one person.
+    for (const a of list) {
+      const m = mailbox(a);
+      const seen = firstByMailbox.get(m);
+      if (seen === undefined) firstByMailbox.set(m, a);
+      else if (find(seen) !== find(a)) { union(seen, a); nearDuplicateAddresses++; }
+    }
   }
 }
 
@@ -193,3 +216,4 @@ const groups = new Map();
 for (const a of parent.keys()) { const r = find(a); groups.set(r, (groups.get(r) ?? 0) + 1); }
 const multi = [...groups.values()].filter((n) => n > 1);
 console.log(`\naddress groups with more than one address: ${multi.length}; largest group: ${Math.max(1, ...multi)} addresses`);
+console.log(`near-duplicate addresses merged (Gmail dots, +tags): ${nearDuplicateAddresses}`);

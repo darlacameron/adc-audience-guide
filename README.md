@@ -40,8 +40,10 @@ This repo does not include the CLI. It was tested with **version 2.3.0**.
 ```bash
 node scripts/prepare-csvs.mjs
 scripts/run-schema-mapping.sh combined
-node scripts/count-givers.mjs
+node src/aggregate.mjs
 ```
+
+`src/aggregate.mjs` writes `output/aggregates.json`, counts only, which is all the dashboard reads.
 
 The CLI runs on rules only, with no AI model, and the run script removes `OPENAI_API_KEY`, so no
 rows are sent to OpenAI.

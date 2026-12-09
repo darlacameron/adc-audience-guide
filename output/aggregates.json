@@ -1,0 +1,79 @@
+{
+  "title": "The Kestrel Ledger: who shows up but has never given",
+  "synthetic_data": true,
+  "note": "Sample data for a fictional newsroom.",
+  "generated_at": "2026-12-09T20:54:48.352Z",
+  "source": {
+    "cli_output": "cli-work/combined/combined.jsonld",
+    "cli": "npa-ingest-insight-cli",
+    "cli_version": "2.3.0",
+    "cli_run_at": "2026-12-09T20:54:37.474Z"
+  },
+  "min_cell_size": 5,
+  "audience_range": {
+    "at_least": 7035,
+    "as_many_as": 8821,
+    "unknown_estimate": 1786,
+    "note": "The high end assumes every record without a usable email is a different person."
+  },
+  "reach": {
+    "reachable_by_email": 6535,
+    "address_bounced": 120,
+    "unsubscribed": 380,
+    "no_usable_email_estimate": 1786,
+    "cannot_reach_estimate": 2286,
+    "note": "Reachable means a known address that has not bounced or unsubscribed. It is not consent to email."
+  },
+  "channels": {
+    "definitions": {
+      "donors": "At least one closed-won gift",
+      "newsletter": "Active newsletter subscriber",
+      "events": "Attended an event (\"Attending\" or \"Checked in\")",
+      "surveys": "Answered reader pulse or a reader survey",
+      "comments": "Posted an approved comment"
+    },
+    "people_per_channel": {
+      "donors": 518,
+      "newsletter": 5995,
+      "events": 293,
+      "surveys": 726,
+      "comments": 167
+    },
+    "known_people_by_channel_count": [
+      {
+        "channels": "0",
+        "people": 467,
+        "note": "Only unsubscribed, bounced or an unclosed gift"
+      },
+      {
+        "channels": "1",
+        "people": 5609
+      },
+      {
+        "channels": "2",
+        "people": 816
+      },
+      {
+        "channels": "3+",
+        "people": 143
+      }
+    ]
+  },
+  "never_given": {
+    "givers": 518,
+    "two_or_more_channels": 676,
+    "three_or_more_channels": 22,
+    "note": "Known people only. People without an email cannot be matched to the donor file."
+  },
+  "welcome_invitation": {
+    "attendees_not_subscribed": 116,
+    "attendees_left_out_unsubscribed_or_bounced": 21,
+    "attendees_already_subscribed": 156,
+    "note": "An invitation to subscribe. Registering for an event is not consent to a newsletter."
+  },
+  "matching_checks": {
+    "possible_duplicate_people": 0,
+    "note": "Known people whose address matches another after removing Gmail dots and +tags. Not merged; one-letter typos are not checked. The low end of the range may be high by up to this many."
+  },
+  "suppressed": []
+}
