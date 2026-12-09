@@ -1,0 +1,90 @@
+{
+  "schema": "../../../schema-mapping-cli/node_modules/@npa-ai-co-lab/adc-schema/schema/adc.schema.jsonld",
+  "llm": {
+    "default": false,
+    "fields": []
+  },
+  "fields": {
+    "person.userID": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.dataSource": {
+      "literal": "reader_pulse_nps"
+    },
+    "object.dataSource": {
+      "literal": "reader_pulse_nps"
+    },
+    "action.person": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.dataSource": {
+      "literal": "reader_pulse_nps"
+    },
+    "person.primaryEmail": {
+      "source": "email",
+      "transforms": [
+        "trim",
+        "lowercase"
+      ]
+    },
+    "person.tags": {
+      "source": "Tags",
+      "transforms": [
+        {
+          "type": "split",
+          "delimiter": ",",
+          "trimItems": true,
+          "filterEmpty": true
+        },
+        "unique"
+      ]
+    },
+    "object.objectID": {
+      "literal": "https://kestrelledger.example/reader-pulse-nps"
+    },
+    "object.title": {
+      "literal": "Reader Pulse NPS"
+    },
+    "object.type": {
+      "literal": "survey",
+      "taxonomy": "ObjectType-v1"
+    },
+    "object.published": {
+      "source": [
+        "Start Date (UTC)",
+        "Submit Date (UTC)"
+      ],
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.object": {
+      "literal": "https://kestrelledger.example/reader-pulse-nps"
+    },
+    "action.actionType": {
+      "literal": "survey_complete",
+      "taxonomy": "ActionType-v1",
+      "when": [
+        {
+          "type": "notEmpty",
+          "column": "Submit Date (UTC)"
+        }
+      ]
+    },
+    "action.published": {
+      "source": [
+        "Submit Date (UTC)",
+        "Start Date (UTC)"
+      ],
+      "transforms": [
+        "trim"
+      ]
+    }
+  }
+}

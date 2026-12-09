@@ -1,0 +1,79 @@
+{
+  "schema": "../../../schema-mapping-cli/node_modules/@npa-ai-co-lab/adc-schema/schema/adc.schema.jsonld",
+  "llm": {
+    "default": false,
+    "fields": []
+  },
+  "fields": {
+    "person.userID": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.dataSource": {
+      "literal": "wordpress_comments"
+    },
+    "object.dataSource": {
+      "literal": "wordpress_comments"
+    },
+    "action.person": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.dataSource": {
+      "literal": "wordpress_comments"
+    },
+    "person.primaryEmail": {
+      "source": "comment_author_email",
+      "transforms": [
+        "trim",
+        "lowercase"
+      ]
+    },
+    "object.objectID": {
+      "literal": "https://kestrelledger.example/comments"
+    },
+    "object.title": {
+      "literal": "Website comments"
+    },
+    "object.type": {
+      "literal": "article",
+      "taxonomy": "ObjectType-v1"
+    },
+    "object.published": {
+      "source": [
+        "comment_date_gmt",
+        "comment_date"
+      ],
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.object": {
+      "literal": "https://kestrelledger.example/comments"
+    },
+    "action.actionType": {
+      "literal": "comment_post",
+      "taxonomy": "ActionType-v1",
+      "when": [
+        {
+          "type": "equals",
+          "column": "comment_approved",
+          "value": "1"
+        }
+      ]
+    },
+    "action.published": {
+      "source": [
+        "comment_date_gmt",
+        "comment_date"
+      ],
+      "transforms": [
+        "trim"
+      ]
+    }
+  }
+}

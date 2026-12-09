@@ -1,0 +1,47 @@
+# ADC audience guide
+
+Which readers show up in several places but have never given? This repo answers that question for
+The Kestrel Ledger, a fictional newsroom, using the Audience Data Commons
+[schema-mapping-cli](https://github.com/NPA-AI-Co-Lab/schema-mapping-cli) and an AI coding assistant.
+
+> **All data here is made up.** The Kestrel Ledger is a fictional newsroom. The sample files in
+> `data/raw/` were created by [TODO: credit the dataset's creator] and are shared with permission.
+
+<!-- TODO: link to the user guide and the live dashboard -->
+
+## Using your own data
+
+Before you copy your own exports into `data/raw/`, open `.gitignore` and remove the `#` in front of
+`data/raw/`. Otherwise your audience data can end up in git.
+
+## Install the schema-mapping-cli
+
+This repo does not include the CLI. It was tested with **version 2.3.0**.
+
+1. Download https://github.com/NPA-AI-Co-Lab/schema-mapping-cli/archive/refs/tags/v2.3.0.zip
+2. Unzip it into this folder and rename the folder from `schema-mapping-cli-2.3.0` to `schema-mapping-cli`.
+3. Ask your AI coding assistant to run `npm install` and then `npm run build` inside `schema-mapping-cli`.
+
+## What's here
+
+| Path | What it is |
+| --- | --- |
+| `data/raw/` | The nine Kestrel Ledger CSV exports |
+| `config/schema-mapping/` | CLI config files, one per export plus `combined` for all nine |
+| `config/schema-mapping/rules/` | CLI rules files: how each export's columns map to the ADC schema |
+| `scripts/prepare-csvs.mjs` | Cleans the exports and joins them into one file for the CLI. Prints counts only. |
+| `scripts/run-schema-mapping.sh` | Runs the CLI. Prints only exit codes and summary counts. |
+| `scripts/count-*.mjs` | Counts-only reports: people, overlaps, people who have never given |
+| `.claude/settings.json` | Blocks the assistant from opening the raw data, CLI output or CLI logs |
+| `cli-work/` | Everything the CLI writes. Not committed. |
+
+## Run it
+
+```bash
+node scripts/prepare-csvs.mjs
+scripts/run-schema-mapping.sh combined
+node scripts/count-givers.mjs
+```
+
+The CLI runs on rules only, with no AI model, and the run script removes `OPENAI_API_KEY`, so no
+rows are sent to OpenAI.

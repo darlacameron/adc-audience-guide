@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./data/raw/**)",
+      "Read(./cli-work/**)",
+      "Read(./schema-mapping-cli/logging/**)",
+      "Bash(sqlite3:*)"
+    ]
+  }
+}

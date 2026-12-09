@@ -1,0 +1,20 @@
+{
+  "dataPaths": [
+    "./cli-work/prepared/eventbrite_attendee_summary.csv"
+  ],
+  "schemaPath": "./schema-mapping-cli/node_modules/@npa-ai-co-lab/adc-schema/schema/adc.schema.jsonld",
+  "rulesPath": "./config/schema-mapping/rules/eventbrite_attendee_summary.rules.json",
+  "outputPath": "./cli-work/eventbrite_attendee_summary/eventbrite_attendee_summary.jsonld",
+  "databasePath": "./cli-work/eventbrite_attendee_summary/eventbrite_attendee_summary.db",
+  "hidePII": true,
+  "enableLogging": false,
+  "uuidColumn": "match_key",
+  "resumeMode": "fresh",
+  "forceReingestion": false,
+  "requiredFieldErrorsFailBatch": false,
+  "batchSize": 5,
+  "concurrencySize": 2,
+  "defaultModel": "gpt-6-luna",
+  "fallbackModel": "gpt-6-luna",
+  "temperature": 0
+}

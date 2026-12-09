@@ -1,0 +1,190 @@
+{
+  "schema": "../../../schema-mapping-cli/node_modules/@npa-ai-co-lab/adc-schema/schema/adc.schema.jsonld",
+  "llm": {
+    "default": false,
+    "fields": []
+  },
+  "fields": {
+    "person.userID": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.dataSource": {
+      "source": "data_source",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.primaryEmail": {
+      "source": "email",
+      "transforms": [
+        "trim",
+        "lowercase"
+      ]
+    },
+    "person.additionalEmails": {
+      "source": "additional_emails",
+      "transforms": [
+        {
+          "type": "split",
+          "delimiter": ",",
+          "trimItems": true,
+          "filterEmpty": true
+        },
+        "lowercase",
+        "unique"
+      ]
+    },
+    "person.givenName": {
+      "source": "given_name",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.familyName": {
+      "source": "family_name",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.tags": {
+      "source": "tags",
+      "transforms": [
+        {
+          "type": "split",
+          "delimiter": ",",
+          "trimItems": true,
+          "filterEmpty": true
+        },
+        "unique"
+      ]
+    },
+    "person.engagementScore": {
+      "source": "engagement_score",
+      "transforms": [
+        "trim",
+        "toNumber"
+      ]
+    },
+    "person.consentDate": {
+      "source": "consent_date",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.consentType": {
+      "source": "consent_type",
+      "transforms": [
+        "trim"
+      ],
+      "taxonomy": "ConsentType-v1"
+    },
+    "person.location.postalCode": {
+      "source": "postal_code",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.location.addressLocality": {
+      "source": "locality",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.location.addressCountry": {
+      "source": "country",
+      "transforms": [
+        "trim",
+        "uppercase"
+      ]
+    },
+    "person.interests.topics": {
+      "source": "topics",
+      "transforms": [
+        {
+          "type": "split",
+          "delimiter": ",",
+          "trimItems": true,
+          "filterEmpty": true
+        },
+        "unique"
+      ]
+    },
+    "person.behavior.lastDonationDate": {
+      "source": "last_donation_date",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "object.objectID": {
+      "source": "object_id",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "object.title": {
+      "source": "object_title",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "object.type": {
+      "source": "object_type",
+      "transforms": [
+        "trim"
+      ],
+      "taxonomy": "ObjectType-v1"
+    },
+    "object.subType": {
+      "source": "object_subtype",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "object.published": {
+      "source": "object_published",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "object.dataSource": {
+      "source": "data_source",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.person": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.object": {
+      "source": "object_id",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.actionType": {
+      "source": "action_type",
+      "transforms": [
+        "trim"
+      ],
+      "taxonomy": "ActionType-v1"
+    },
+    "action.published": {
+      "source": "action_published",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.dataSource": {
+      "source": "data_source",
+      "transforms": [
+        "trim"
+      ]
+    }
+  }
+}

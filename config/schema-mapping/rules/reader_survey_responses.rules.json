@@ -1,0 +1,78 @@
+{
+  "schema": "../../../schema-mapping-cli/node_modules/@npa-ai-co-lab/adc-schema/schema/adc.schema.jsonld",
+  "llm": {
+    "default": false,
+    "fields": []
+  },
+  "fields": {
+    "person.userID": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.dataSource": {
+      "literal": "reader_survey"
+    },
+    "object.dataSource": {
+      "literal": "reader_survey"
+    },
+    "action.person": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.dataSource": {
+      "literal": "reader_survey"
+    },
+    "person.primaryEmail": {
+      "source": "What's the best email to reach you?",
+      "transforms": [
+        "trim",
+        "lowercase"
+      ]
+    },
+    "person.interests.topics": {
+      "source": "Which topics do you want more of?",
+      "transforms": [
+        {
+          "type": "split",
+          "delimiter": ",",
+          "trimItems": true,
+          "filterEmpty": true
+        },
+        "unique"
+      ]
+    },
+    "object.objectID": {
+      "literal": "https://kestrelledger.example/reader-survey"
+    },
+    "object.title": {
+      "literal": "Reader survey"
+    },
+    "object.type": {
+      "literal": "survey",
+      "taxonomy": "ObjectType-v1"
+    },
+    "object.published": {
+      "source": "Timestamp",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.object": {
+      "literal": "https://kestrelledger.example/reader-survey"
+    },
+    "action.actionType": {
+      "literal": "survey_complete",
+      "taxonomy": "ActionType-v1"
+    },
+    "action.published": {
+      "source": "Timestamp",
+      "transforms": [
+        "trim"
+      ]
+    }
+  }
+}

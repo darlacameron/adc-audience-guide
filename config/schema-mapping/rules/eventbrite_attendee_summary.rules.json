@@ -1,0 +1,99 @@
+{
+  "schema": "../../../schema-mapping-cli/node_modules/@npa-ai-co-lab/adc-schema/schema/adc.schema.jsonld",
+  "llm": {
+    "default": false,
+    "fields": []
+  },
+  "fields": {
+    "person.userID": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.dataSource": {
+      "literal": "eventbrite"
+    },
+    "object.dataSource": {
+      "literal": "eventbrite"
+    },
+    "action.person": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.dataSource": {
+      "literal": "eventbrite"
+    },
+    "person.primaryEmail": {
+      "source": "Email",
+      "transforms": [
+        "trim",
+        "lowercase"
+      ]
+    },
+    "person.givenName": {
+      "source": "First Name",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.familyName": {
+      "source": "Last Name",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.tags": {
+      "source": "Ticket Type",
+      "transforms": [
+        {
+          "type": "split",
+          "delimiter": ",",
+          "trimItems": true,
+          "filterEmpty": true
+        },
+        "unique"
+      ]
+    },
+    "object.objectID": {
+      "literal": "https://kestrelledger.example/events"
+    },
+    "object.title": {
+      "source": "Event Name",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "object.subType": {
+      "literal": "event"
+    },
+    "object.published": {
+      "source": "Order Date",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.object": {
+      "literal": "https://kestrelledger.example/events"
+    },
+    "action.actionType": {
+      "literal": "irl_event_attend",
+      "taxonomy": "ActionType-v1",
+      "when": [
+        {
+          "type": "matches",
+          "column": "Attendee Status",
+          "pattern": "^(Attending|Checked [Ii]n)$"
+        }
+      ]
+    },
+    "action.published": {
+      "source": "Order Date",
+      "transforms": [
+        "trim"
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "dataPaths": [
+    "./cli-work/prepared/newsletter_cleaned.csv"
+  ],
+  "schemaPath": "./schema-mapping-cli/node_modules/@npa-ai-co-lab/adc-schema/schema/adc.schema.jsonld",
+  "rulesPath": "./config/schema-mapping/rules/newsletter_cleaned.rules.json",
+  "outputPath": "./cli-work/newsletter_cleaned/newsletter_cleaned.jsonld",
+  "databasePath": "./cli-work/newsletter_cleaned/newsletter_cleaned.db",
+  "hidePII": true,
+  "enableLogging": false,
+  "uuidColumn": "match_key",
+  "resumeMode": "fresh",
+  "forceReingestion": false,
+  "requiredFieldErrorsFailBatch": false,
+  "batchSize": 5,
+  "concurrencySize": 2,
+  "defaultModel": "gpt-6-luna",
+  "fallbackModel": "gpt-6-luna",
+  "temperature": 0
+}

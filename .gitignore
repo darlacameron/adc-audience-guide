@@ -1,0 +1,14 @@
+# data/raw/ IS committed in this repo: Kestrel Ledger is synthetic and shared with permission.
+# Using your own exports? Add this line before you copy them into data/raw/:
+# data/raw/
+
+# Everything the CLI produces (prepared CSVs, databases, JSON-LD output, run logs)
+cli-work/
+
+# The schema-mapping-cli is installed separately (see README), not committed here
+schema-mapping-cli/
+
+# Secrets, dependencies and OS clutter
+.env
+node_modules/
+.DS_Store

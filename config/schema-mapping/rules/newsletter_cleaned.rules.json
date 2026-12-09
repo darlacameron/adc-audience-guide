@@ -1,0 +1,143 @@
+{
+  "schema": "../../../schema-mapping-cli/node_modules/@npa-ai-co-lab/adc-schema/schema/adc.schema.jsonld",
+  "llm": {
+    "default": false,
+    "fields": []
+  },
+  "fields": {
+    "person.userID": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.dataSource": {
+      "literal": "mailchimp_cleaned"
+    },
+    "object.dataSource": {
+      "literal": "mailchimp_cleaned"
+    },
+    "action.person": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.dataSource": {
+      "literal": "mailchimp_cleaned"
+    },
+    "person.primaryEmail": {
+      "source": "Email Address",
+      "transforms": [
+        "trim",
+        "lowercase"
+      ]
+    },
+    "person.additionalEmails": {
+      "source": "Other Emails",
+      "transforms": [
+        {
+          "type": "split",
+          "delimiter": ",",
+          "trimItems": true,
+          "filterEmpty": true
+        },
+        "lowercase",
+        "unique"
+      ]
+    },
+    "person.givenName": {
+      "source": "First Name",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.familyName": {
+      "source": "Last Name",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.engagementScore": {
+      "source": "MEMBER_RATING",
+      "transforms": [
+        "trim",
+        "toNumber"
+      ]
+    },
+    "person.tags": {
+      "source": "TAGS",
+      "transforms": [
+        {
+          "type": "split",
+          "delimiter": ",",
+          "trimItems": true,
+          "filterEmpty": true
+        },
+        "unique"
+      ]
+    },
+    "person.consentDate": {
+      "source": [
+        "CONFIRM_TIME",
+        "OPTIN_TIME"
+      ],
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.consentType": {
+      "literal": "explicit",
+      "taxonomy": "ConsentType-v1",
+      "when": [
+        {
+          "type": "notEmpty",
+          "column": "CONFIRM_TIME"
+        }
+      ]
+    },
+    "person.location.addressCountry": {
+      "source": "CC",
+      "transforms": [
+        "trim",
+        "uppercase"
+      ]
+    },
+    "object.objectID": {
+      "literal": "https://kestrelledger.example/newsletter"
+    },
+    "object.title": {
+      "literal": "The Kestrel Ledger newsletter"
+    },
+    "object.type": {
+      "literal": "newsletter",
+      "taxonomy": "ObjectType-v1"
+    },
+    "object.published": {
+      "source": [
+        "OPTIN_TIME",
+        "CONFIRM_TIME",
+        "LAST_CHANGED"
+      ],
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.object": {
+      "literal": "https://kestrelledger.example/newsletter"
+    },
+    "action.actionType": {
+      "literal": "newsletter_subscribe"
+    },
+    "action.published": {
+      "source": [
+        "CONFIRM_TIME",
+        "OPTIN_TIME",
+        "LAST_CHANGED"
+      ],
+      "transforms": [
+        "trim"
+      ]
+    }
+  }
+}

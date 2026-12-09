@@ -1,0 +1,142 @@
+{
+  "schema": "../../../schema-mapping-cli/node_modules/@npa-ai-co-lab/adc-schema/schema/adc.schema.jsonld",
+  "llm": {
+    "default": false,
+    "fields": []
+  },
+  "fields": {
+    "person.userID": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.dataSource": {
+      "literal": "salesforce_npsp"
+    },
+    "object.dataSource": {
+      "literal": "salesforce_npsp"
+    },
+    "action.person": {
+      "source": "userID",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.dataSource": {
+      "literal": "salesforce_npsp"
+    },
+    "person.primaryEmail": {
+      "source": [
+        "Contact1 Preferred Email",
+        "Contact1 Personal Email",
+        "Contact1 Work Email",
+        "Contact1 Alternate Email"
+      ],
+      "transforms": [
+        "trim",
+        "lowercase"
+      ]
+    },
+    "person.additionalEmails": {
+      "source": "other_emails",
+      "transforms": [
+        {
+          "type": "split",
+          "delimiter": ",",
+          "trimItems": true,
+          "filterEmpty": true
+        },
+        "lowercase",
+        "unique"
+      ]
+    },
+    "person.givenName": {
+      "source": "Contact1 First Name",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.familyName": {
+      "source": "Contact1 Last Name",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.tags": {
+      "source": "Campaign Source",
+      "transforms": [
+        {
+          "type": "split",
+          "delimiter": ",",
+          "trimItems": true,
+          "filterEmpty": true
+        },
+        "unique"
+      ]
+    },
+    "person.location.postalCode": {
+      "source": "Mailing Zip",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.location.addressLocality": {
+      "source": "Mailing City",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "person.location.addressCountry": {
+      "literal": "US"
+    },
+    "person.behavior.lastDonationDate": {
+      "source": "Close Date",
+      "transforms": [
+        "trim"
+      ],
+      "when": [
+        {
+          "type": "equals",
+          "column": "Stage",
+          "value": "Closed Won"
+        }
+      ]
+    },
+    "object.objectID": {
+      "literal": "https://kestrelledger.example/donate"
+    },
+    "object.title": {
+      "literal": "Donations"
+    },
+    "object.subType": {
+      "literal": "donation"
+    },
+    "object.published": {
+      "source": "Close Date",
+      "transforms": [
+        "trim"
+      ]
+    },
+    "action.object": {
+      "literal": "https://kestrelledger.example/donate"
+    },
+    "action.actionType": {
+      "literal": "donation_made",
+      "taxonomy": "ActionType-v1",
+      "when": [
+        {
+          "type": "equals",
+          "column": "Stage",
+          "value": "Closed Won"
+        }
+      ]
+    },
+    "action.published": {
+      "source": "Close Date",
+      "transforms": [
+        "trim"
+      ]
+    }
+  }
+}
