@@ -5,7 +5,15 @@ The Kestrel Ledger, a fictional newsroom, using the Audience Data Commons
 [schema-mapping-cli](https://github.com/NPA-AI-Co-Lab/schema-mapping-cli) and an AI coding assistant.
 
 > **All data here is made up.** The Kestrel Ledger is a fictional newsroom. The sample files in
-> `data/raw/` were created by [TODO: credit the dataset's creator] and are shared with permission.
+> `data/raw/` were created by Matthew Stublefield of [Fieldway](https://fieldway.org/) and are
+> shared with permission.
+
+## Credits
+
+The News Product Alliance commissioned both the
+[schema-mapping-cli](https://github.com/NPA-AI-Co-Lab/schema-mapping-cli) and the Kestrel Ledger
+data. The CLI was built by Nikita Roy's [Newsroom Robots](https://www.newsroomrobots.com/) team.
+The Kestrel Ledger data was made by Matthew Stublefield of [Fieldway](https://fieldway.org/).
 
 <!-- TODO: link to the user guide and the live dashboard -->
 
