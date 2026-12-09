@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Blocks every network request, even if code tries one. The page uses only what is in this file. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; connect-src 'none'">
+<title>Who shows up but hasn't given? | The Kestrel Ledger (fictional)</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f6f6f4;
+    --surface-1: #ffffff;
+    --border: #e2e2de;
+    --text-primary: #191919;
+    --text-secondary: #5f5f5f;
+    --accent: #257de0;        /* the one data hue */
+    --accent-track: #cce3fd;  /* lighter step of the same ramp */
+    --accent-text: #1757ac;
+    --notice-bg: #fff6df;
+    --notice-border: #f2a600;
+    --target-bg: #eef5fe;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-0: #111111;
+      --surface-1: #191919;
+      --border: #333333;
+      --text-primary: #efefef;
+      --text-secondary: #a3a3a3;
+      --accent: #338ced;
+      --accent-track: #1757ac;
+      --accent-text: #84b9f3;
+      --notice-bg: #2b2412;
+      --notice-border: #d28e05;
+      --target-bg: #16243a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--surface-0); color: var(--text-primary);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+  h1 { font-size: 1.6rem; line-height: 1.25; margin: 8px 0 4px; }
+  h2 { font-size: 1.15rem; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--text-secondary); }
+  .small { font-size: 0.875rem; }
+  .notice {
+    background: var(--notice-bg); border-left: 4px solid var(--notice-border);
+    padding: 12px 16px; border-radius: 6px; margin: 16px 0 24px;
+  }
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+    padding: 20px; margin: 0 0 20px;
+  }
+  .hero { font-size: 1.35rem; line-height: 1.35; margin: 0 0 8px; }
+  .hero strong { font-size: 3rem; line-height: 1.1; font-weight: 600; display: inline-block; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin: 0 0 20px; }
+  .file-name { overflow-wrap: anywhere; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .tile .label { color: var(--text-secondary); font-size: 0.875rem; margin: 0 0 4px; }
+  .tile .value { font-size: 2rem; font-weight: 600; line-height: 1.15; }
+  .tile .what { font-size: 0.875rem; margin: 6px 0 0; }
+  .tile.lead { border-color: var(--accent); background: var(--target-bg); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-weight: 600; color: var(--text-secondary); font-size: 0.85rem; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.target td { background: var(--target-bg); }
+  .tag { display: inline-block; font-size: 0.75rem; font-weight: 600; color: var(--accent-text);
+    border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; }
+  .bar { position: relative; height: 8px; border-radius: 999px; background: var(--accent-track); min-width: 120px; }
+  .bar span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accent); }
+  .bar-cell { width: 34%; }
+  .scroll { overflow-x: auto; }
+  .segments { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+  .segment { border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .segment h3 { font-size: 1rem; margin: 0 0 4px; }
+  .segment .count { font-size: 1.5rem; font-weight: 600; margin: 4px 0; }
+  button, .file-label {
+    font: inherit; font-size: 0.9rem; cursor: pointer; border-radius: 6px; padding: 7px 14px;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.secondary { background: transparent; color: var(--accent-text); }
+  input[type="file"] { font: inherit; font-size: 0.9rem; }
+  .status { margin-top: 8px; }
+  .error { color: #dc3c3d; }
+  #tooltip {
+    position: fixed; pointer-events: none; z-index: 10; display: none;
+    background: var(--text-primary); color: var(--surface-1); font-size: 0.8rem;
+    padding: 4px 8px; border-radius: 4px; white-space: nowrap;
+  }
+  dl { margin: 0; }
+  dt { font-weight: 600; margin-top: 8px; }
+  dd { margin: 0; color: var(--text-secondary); }
+  footer { margin-top: 32px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted small">Audience Data Commons case study</p>
+  <h1>Who shows up for the Kestrel Ledger but hasn't given?</h1>
+  <p class="muted">Readers who already reach the newsroom through more than one channel, such as the newsletter, events, surveys and comments, but have never donated. They are the first people to ask.</p>
+
+  <div class="notice" role="note">
+    <strong>The Kestrel Ledger is a fictional newsroom, and every record behind this page is fake.</strong>
+    The data is designed to look like the exports newsrooms really work with: a donor CRM, newsletter lists, event tickets, reader surveys and website comments, including their usual mess, such as missing emails and duplicate addresses.
+  </div>
+
+  <section class="card" aria-labelledby="range-h">
+    <h2 id="range-h" class="muted small" style="font-weight:600">Audience size</h2>
+    <p class="hero">You have at least <strong id="range-low">–</strong> people in your audience and as many as <strong id="range-high">–</strong>.</p>
+    <p class="small muted"><span id="range-known">–</span> people have a usable email address. Another <span id="range-unknown">–</span> records have none, such as survey answers left without an email. The high end assumes each of those records is a different person, so it is an estimate: someone who answered twice without an email is counted twice.</p>
+  </section>
+
+  <section aria-labelledby="targets-h">
+    <h2 id="targets-h">People to ask</h2>
+    <p class="small muted">Known people only. People without an email can't be matched to the donor file or emailed.</p>
+    <div class="tiles">
+      <div class="tile lead">
+        <p class="label">2 or more channels, never given</p>
+        <div class="value" id="kpi-2plus">–</div>
+        <p class="what">The broader donation-ask audience</p>
+      </div>
+      <div class="tile">
+        <p class="label">3 or more channels, never given</p>
+        <div class="value" id="kpi-3plus">–</div>
+        <p class="what">Most engaged: a membership ask</p>
+      </div>
+      <div class="tile">
+        <p class="label">Came to an event, not subscribed</p>
+        <div class="value" id="kpi-events">–</div>
+        <p class="what">Invite to subscribe (welcome email)</p>
+      </div>
+      <div class="tile">
+        <p class="label">Took a survey, not subscribed</p>
+        <div class="value" id="kpi-surveys">–</div>
+        <p class="what">Invite to subscribe</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="channels-h">
+    <h2 id="channels-h">Known people by number of channels</h2>
+    <p class="small muted">A channel is a kind of contact, not a row: someone who filled out two surveys has one channel. Highlighted rows hold the donation-ask audience.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Channels</th><th class="num">Known people</th><th class="bar-cell"><span class="sr-only">Share</span></th><th class="num">Never given</th></tr></thead>
+        <tbody id="channels-body"></tbody>
+      </table>
+    </div>
+    <p class="small muted" id="channels-zero" style="margin-top:10px"></p>
+  </section>
+
+  <section class="card" aria-labelledby="files-h">
+    <h2 id="files-h">What's in each file</h2>
+    <p class="small muted" id="files-note"></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>File</th><th class="num">Records</th><th class="num">With email</th><th class="num">No email (est.)</th></tr></thead>
+        <tbody id="files-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="dl-h">
+    <h2 id="dl-h">Download segments</h2>
+    <p>For staff who have the newsroom's local people file (<code>cli-work/people.csv</code>, made by <code>src/export-people.mjs</code>). Choose it below. Your browser reads it on this computer: nothing is uploaded, and this page is blocked from making any network request.</p>
+    <p><input type="file" id="people-file" accept=".csv,text/csv" aria-describedby="file-status"></p>
+    <p class="status small muted" id="file-status" aria-live="polite">No file loaded. Download buttons turn on once a file is loaded.</p>
+    <div class="segments">
+      <div class="segment">
+        <h3>Membership ask</h3>
+        <p class="small muted">3 or more channels and never given.</p>
+        <div class="count" id="seg-membership-count">–</div>
+        <button type="button" id="seg-membership" disabled>Download CSV</button>
+      </div>
+      <div class="segment">
+        <h3>Event welcome</h3>
+        <p class="small muted">Came to an event, not subscribed. Leaves out anyone who unsubscribed or bounced.</p>
+        <div class="count" id="seg-events-count">–</div>
+        <button type="button" id="seg-events" disabled>Download CSV</button>
+      </div>
+      <div class="segment">
+        <h3>Survey welcome</h3>
+        <p class="small muted">Took a survey, not subscribed. Leaves out anyone who unsubscribed or bounced.</p>
+        <div class="count" id="seg-surveys-count">–</div>
+        <button type="button" id="seg-surveys" disabled>Download CSV</button>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:14px"><strong>Invitations, not list adds.</strong> Coming to an event or answering a survey is not consent to a newsletter: send these people an invitation to subscribe. Delete each downloaded file once it's in your email tool, and don't email it or post it in chat.</p>
+  </section>
+
+  <section class="card" aria-labelledby="def-h">
+    <h2 id="def-h">How the numbers are counted</h2>
+    <dl class="small" id="definitions"></dl>
+    <dl class="small">
+      <dt>Matching</dt>
+      <dd>People are matched by email. Addresses listed together for one person (a donor's personal and work email, a subscriber's other emails) count as one person, and so do addresses that reach the same mailbox (Gmail dots, +tags). One-letter typos are not merged.</dd>
+      <dt>Reach</dt>
+      <dd id="reach-note"></dd>
+      <dt>Small numbers</dt>
+      <dd id="cell-note"></dd>
+    </dl>
+  </section>
+
+  <footer class="small muted">
+    <p id="provenance"></p>
+    <p>Fictional data. Built with the Audience Data Commons schema-mapping-cli and an AI coding assistant (Claude); the assistant was blocked from reading the data files and worked only from counts.</p>
+  </footer>
+</main>
+<div id="tooltip" role="tooltip"></div>
+
+<!-- Counts only, written here by src/aggregate.mjs from output/aggregates.json. -->
+<script id="aggregates" type="application/json">{"title":"The Kestrel Ledger: who shows up but has never given","synthetic_data":true,"note":"Sample data for a fictional newsroom.","generated_at":"2026-12-09T22:30:31.967Z","source":{"cli_output":"cli-work/combined/combined.jsonld","cli":"npa-ingest-insight-cli","cli_version":"2.3.0","cli_run_at":"2026-12-09T20:54:37.474Z"},"min_cell_size":5,"audience_range":{"at_least":7035,"as_many_as":8821,"unknown_estimate":1786,"note":"The high end assumes every record without a usable email is a different person."},"reach":{"reachable_by_email":6535,"address_bounced":120,"unsubscribed":380,"no_usable_email_estimate":1786,"cannot_reach_estimate":2286,"note":"Reachable means a known address that has not bounced or unsubscribed. It is not consent to email."},"channels":{"definitions":{"donors":"At least one closed-won gift","newsletter":"Active newsletter subscriber","events":"Attended an event (\"Attending\" or \"Checked in\")","surveys":"Answered reader pulse or a reader survey","comments":"Posted an approved comment"},"people_per_channel":{"donors":518,"newsletter":5995,"events":293,"surveys":726,"comments":167},"known_people_by_channel_count":[{"channels":"0","people":467,"never_given":467,"note":"Only unsubscribed, bounced or an unclosed gift"},{"channels":"1","people":5609,"never_given":5374},{"channels":"2","people":816,"never_given":654},{"channels":"3+","people":143,"never_given":22}]},"files":{"note":"Records are rows the CLI read. People counts each person once per file; a person in several files appears in each. The CLI skips exact duplicate rows (108 in the comments export).","rows":[{"file":"donors_npsp_export.csv","label":"Donations","system":"Salesforce NPSP","records":1396,"known_people":518,"unknown_people_estimate":0},{"file":"newsletter_subscribed.csv","label":"Newsletter: subscribed","system":"Mailchimp","records":6000,"known_people":5995,"unknown_people_estimate":0},{"file":"newsletter_unsubscribed.csv","label":"Newsletter: unsubscribed","system":"Mailchimp","records":380,"known_people":380,"unknown_people_estimate":0},{"file":"newsletter_cleaned.csv","label":"Newsletter: bounced (cleaned)","system":"Mailchimp","records":120,"known_people":120,"unknown_people_estimate":0},{"file":"eventbrite_attendee_summary.csv","label":"Event orders","system":"Eventbrite","records":450,"known_people":322,"unknown_people_estimate":26},{"file":"reader_pulse_nps.csv","label":"Reader pulse (NPS survey)","system":"Survey tool","records":2419,"known_people":523,"unknown_people_estimate":1585},{"file":"reader_survey_responses.csv","label":"Reader survey","system":"Google Forms","records":250,"known_people":160,"unknown_people_estimate":80},{"file":"reader_survey_responses_shortform.csv","label":"Reader survey (short form)","system":"Google Forms","records":50,"known_people":50,"unknown_people_estimate":0},{"file":"wp_comments_export.csv","label":"Website comments","system":"WordPress","records":492,"known_people":178,"unknown_people_estimate":95}]},"never_given":{"givers":518,"two_or_more_channels":676,"three_or_more_channels":22,"note":"Known people only. People without an email cannot be matched to the donor file."},"welcome_invitation":{"attendees_not_subscribed":116,"attendees_left_out_unsubscribed_or_bounced":21,"attendees_already_subscribed":156,"note":"An invitation to subscribe. Registering for an event is not consent to a newsletter."},"survey_invitation":{"takers_not_subscribed":87,"takers_left_out_unsubscribed_or_bounced":16,"takers_already_subscribed":623,"note":"An invitation to subscribe. Answering a survey is not consent to a newsletter."},"matching_checks":{"possible_duplicate_people":0,"note":"Known people whose address matches another after removing Gmail dots and +tags. Not merged; one-letter typos are not checked. The low end of the range may be high by up to this many."},"suppressed":[]}</script>
+
+<script>
+(function () {
+  'use strict';
+  const A = JSON.parse(document.getElementById('aggregates').textContent || '{}');
+  const $ = (id) => document.getElementById(id);
+  const fmt = (v) => (v === null || v === undefined ? 'fewer than ' + (A.min_cell_size || 5) : Number(v).toLocaleString('en-US'));
+  const est = (v) => (v === null || v === undefined ? fmt(v) : v === 0 ? '0' : '~' + fmt(v));
+  const text = (id, v) => { $(id).textContent = v; };
+  const td = (content, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = content; return c; };
+
+  if (!A.audience_range) { text('range-low', '?'); text('range-high', '?'); return; }
+
+  // Range
+  text('range-low', fmt(A.audience_range.at_least));
+  text('range-high', fmt(A.audience_range.as_many_as));
+  text('range-known', fmt(A.audience_range.at_least));
+  text('range-unknown', est(A.audience_range.unknown_estimate));
+
+  // Tiles
+  text('kpi-2plus', fmt(A.never_given.two_or_more_channels));
+  text('kpi-3plus', fmt(A.never_given.three_or_more_channels));
+  text('kpi-events', fmt(A.welcome_invitation.attendees_not_subscribed));
+  text('kpi-surveys', fmt(A.survey_invitation.takers_not_subscribed));
+
+  // Channels table (1, 2, 3+), bars share one scale
+  const rows = A.channels.known_people_by_channel_count;
+  const shown = rows.filter((r) => r.channels !== '0');
+  const max = Math.max(...shown.map((r) => r.people || 0), 1);
+  const tbody = $('channels-body');
+  for (const r of shown) {
+    const tr = document.createElement('tr');
+    const isTarget = r.channels !== '1';
+    if (isTarget) tr.className = 'target';
+    const name = document.createElement('td');
+    name.textContent = r.channels === '3+' ? '3 or more' : r.channels;
+    if (isTarget) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'ask'; name.appendChild(t); }
+    tr.appendChild(name);
+    tr.appendChild(td(fmt(r.people), 'num'));
+    const barCell = document.createElement('td'); barCell.className = 'bar-cell';
+    const bar = document.createElement('div'); bar.className = 'bar';
+    const fill = document.createElement('span');
+    fill.style.width = (100 * (r.people || 0) / max).toFixed(1) + '%';
+    bar.appendChild(fill);
+    bar.dataset.tip = (r.channels === '3+' ? '3 or more' : r.channels) + ' channel' + (r.channels === '1' ? '' : 's') + ': ' + fmt(r.people) + ' known people, ' + fmt(r.never_given) + ' never given';
+    bar.setAttribute('role', 'img');
+    bar.setAttribute('aria-label', bar.dataset.tip);
+    barCell.appendChild(bar);
+    tr.appendChild(barCell);
+    tr.appendChild(td(fmt(r.never_given), 'num'));
+    tbody.appendChild(tr);
+  }
+  const zero = rows.find((r) => r.channels === '0');
+  if (zero) text('channels-zero', 'Not shown: ' + fmt(zero.people) + ' known people with no current channel. They only unsubscribed, bounced or had a gift that never closed.');
+
+  // Files table
+  text('files-note', A.files.note);
+  const fbody = $('files-body');
+  for (const f of A.files.rows) {
+    const tr = document.createElement('tr');
+    const name = document.createElement('td');
+    name.textContent = f.label;
+    const file = document.createElement('div'); file.className = 'small muted file-name'; file.textContent = f.system + ' · ' + f.file;
+    name.appendChild(file);
+    tr.appendChild(name);
+    tr.appendChild(td(fmt(f.records), 'num'));
+    tr.appendChild(td(fmt(f.known_people), 'num'));
+    tr.appendChild(td(est(f.unknown_people_estimate), 'num'));
+    fbody.appendChild(tr);
+  }
+
+  // Definitions
+  const dl = $('definitions');
+  for (const [k, v] of Object.entries(A.channels.definitions)) {
+    const dt = document.createElement('dt'); dt.textContent = 'Channel: ' + k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    dl.appendChild(dt); dl.appendChild(dd);
+  }
+  text('reach-note', fmt(A.reach.reachable_by_email) + ' known people have an address that has not bounced or unsubscribed. ' + A.reach.note);
+  text('cell-note', 'Any count from 1 to ' + ((A.min_cell_size || 5) - 1) + ' is shown as "fewer than ' + (A.min_cell_size || 5) + '", so a small group can\'t point to one person.');
+  const s = A.source || {};
+  text('provenance', 'Counts from ' + (s.cli || 'the CLI') + (s.cli_version ? ' ' + s.cli_version : '') + (s.cli_run_at ? ', run ' + s.cli_run_at.slice(0, 10) : '') + '. Page data generated ' + (A.generated_at || '').slice(0, 10) + '.');
+
+  // Tooltip for bars
+  const tip = $('tooltip');
+  document.addEventListener('mousemove', (ev) => {
+    const t = ev.target.closest && ev.target.closest('[data-tip]');
+    if (!t) { tip.style.display = 'none'; return; }
+    tip.textContent = t.dataset.tip;
+    tip.style.display = 'block';
+    tip.style.left = Math.min(ev.clientX + 12, window.innerWidth - tip.offsetWidth - 8) + 'px';
+    tip.style.top = (ev.clientY + 14) + 'px';
+  });
+
+  // ---- Local people file: read in the browser only, never uploaded ----
+  const REQUIRED = ['first_name', 'last_name', 'email', 'channels', 'donor', 'events', 'surveys', 'newsletter_status'];
+  const SEGMENTS = {
+    membership: { file: 'membership-ask', test: (p) => Number(p.channels) >= 3 && p.donor !== '1' },
+    events: { file: 'event-welcome-invitation', test: (p) => p.events === '1' && p.newsletter_status === 'none' },
+    surveys: { file: 'survey-welcome-invitation', test: (p) => p.surveys === '1' && p.newsletter_status === 'none' },
+  };
+  let lists = null;
+
+  function parseCsv(textIn) {
+    const out = []; let row = []; let field = ''; let q = false;
+    for (let i = 0; i < textIn.length; i++) {
+      const ch = textIn[i];
+      if (q) {
+        if (ch === '"') { if (textIn[i + 1] === '"') { field += '"'; i++; } else q = false; }
+        else field += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && textIn[i + 1] === '\n') i++;
+        row.push(field); field = ''; if (row.length > 1 || row[0] !== '') out.push(row); row = [];
+      } else field += ch;
+    }
+    if (field !== '' || row.length) { row.push(field); out.push(row); }
+    return out;
+  }
+  const csvCell = (v) => {
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+
+  function setStatus(msg, isError) {
+    const el = $('file-status'); el.textContent = msg; el.className = 'status small ' + (isError ? 'error' : 'muted');
+  }
+
+  $('people-file').addEventListener('change', (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    lists = null;
+    for (const k of Object.keys(SEGMENTS)) { $('seg-' + k).disabled = true; text('seg-' + k + '-count', '–'); }
+    if (!f) { setStatus('No file loaded.'); return; }
+    const reader = new FileReader();
+    reader.onerror = () => setStatus('Could not read that file.', true);
+    reader.onload = () => {
+      const rowsIn = parseCsv(String(reader.result).replace(/^﻿/, ''));
+      const header = (rowsIn.shift() || []).map((h) => h.trim());
+      const missing = REQUIRED.filter((c) => !header.includes(c));
+      if (missing.length) { setStatus('This is not the people file: missing column(s) ' + missing.join(', ') + '.', true); return; }
+      const people = rowsIn.map((r) => Object.fromEntries(header.map((h, i) => [h, (r[i] || '').trim()])));
+      lists = {};
+      for (const [k, seg] of Object.entries(SEGMENTS)) {
+        lists[k] = people.filter(seg.test);
+        text('seg-' + k + '-count', lists[k].length.toLocaleString('en-US') + (lists[k].length === 1 ? ' person' : ' people'));
+        $('seg-' + k).disabled = lists[k].length === 0;
+      }
+      setStatus('Loaded ' + people.length.toLocaleString('en-US') + ' people from ' + f.name + ', on this computer only.');
+    };
+    reader.readAsText(f);
+  });
+
+  for (const k of Object.keys(SEGMENTS)) {
+    $('seg-' + k).addEventListener('click', () => {
+      if (!lists || !lists[k]) return;
+      const cols = ['first_name', 'last_name', 'email', 'channels'];
+      const body = [cols.join(',')].concat(lists[k].map((p) => cols.map((c) => csvCell(p[c])).join(','))).join('\r\n') + '\r\n';
+      const url = URL.createObjectURL(new Blob([body], { type: 'text/csv' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = SEGMENTS[k].file + '.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  }
+})();
+</script>
+</body>
+</html>

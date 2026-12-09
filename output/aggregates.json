@@ -2,7 +2,7 @@
   "title": "The Kestrel Ledger: who shows up but has never given",
   "synthetic_data": true,
   "note": "Sample data for a fictional newsroom.",
-  "generated_at": "2026-12-09T20:54:48.352Z",
+  "generated_at": "2026-12-09T22:30:31.967Z",
   "source": {
     "cli_output": "cli-work/combined/combined.jsonld",
     "cli": "npa-ingest-insight-cli",
@@ -43,19 +43,100 @@
       {
         "channels": "0",
         "people": 467,
+        "never_given": 467,
         "note": "Only unsubscribed, bounced or an unclosed gift"
       },
       {
         "channels": "1",
-        "people": 5609
+        "people": 5609,
+        "never_given": 5374
       },
       {
         "channels": "2",
-        "people": 816
+        "people": 816,
+        "never_given": 654
       },
       {
         "channels": "3+",
-        "people": 143
+        "people": 143,
+        "never_given": 22
+      }
+    ]
+  },
+  "files": {
+    "note": "Records are rows the CLI read. People counts each person once per file; a person in several files appears in each. The CLI skips exact duplicate rows (108 in the comments export).",
+    "rows": [
+      {
+        "file": "donors_npsp_export.csv",
+        "label": "Donations",
+        "system": "Salesforce NPSP",
+        "records": 1396,
+        "known_people": 518,
+        "unknown_people_estimate": 0
+      },
+      {
+        "file": "newsletter_subscribed.csv",
+        "label": "Newsletter: subscribed",
+        "system": "Mailchimp",
+        "records": 6000,
+        "known_people": 5995,
+        "unknown_people_estimate": 0
+      },
+      {
+        "file": "newsletter_unsubscribed.csv",
+        "label": "Newsletter: unsubscribed",
+        "system": "Mailchimp",
+        "records": 380,
+        "known_people": 380,
+        "unknown_people_estimate": 0
+      },
+      {
+        "file": "newsletter_cleaned.csv",
+        "label": "Newsletter: bounced (cleaned)",
+        "system": "Mailchimp",
+        "records": 120,
+        "known_people": 120,
+        "unknown_people_estimate": 0
+      },
+      {
+        "file": "eventbrite_attendee_summary.csv",
+        "label": "Event orders",
+        "system": "Eventbrite",
+        "records": 450,
+        "known_people": 322,
+        "unknown_people_estimate": 26
+      },
+      {
+        "file": "reader_pulse_nps.csv",
+        "label": "Reader pulse (NPS survey)",
+        "system": "Survey tool",
+        "records": 2419,
+        "known_people": 523,
+        "unknown_people_estimate": 1585
+      },
+      {
+        "file": "reader_survey_responses.csv",
+        "label": "Reader survey",
+        "system": "Google Forms",
+        "records": 250,
+        "known_people": 160,
+        "unknown_people_estimate": 80
+      },
+      {
+        "file": "reader_survey_responses_shortform.csv",
+        "label": "Reader survey (short form)",
+        "system": "Google Forms",
+        "records": 50,
+        "known_people": 50,
+        "unknown_people_estimate": 0
+      },
+      {
+        "file": "wp_comments_export.csv",
+        "label": "Website comments",
+        "system": "WordPress",
+        "records": 492,
+        "known_people": 178,
+        "unknown_people_estimate": 95
       }
     ]
   },
@@ -70,6 +151,12 @@
     "attendees_left_out_unsubscribed_or_bounced": 21,
     "attendees_already_subscribed": 156,
     "note": "An invitation to subscribe. Registering for an event is not consent to a newsletter."
+  },
+  "survey_invitation": {
+    "takers_not_subscribed": 87,
+    "takers_left_out_unsubscribed_or_bounced": 16,
+    "takers_already_subscribed": 623,
+    "note": "An invitation to subscribe. Answering a survey is not consent to a newsletter."
   },
   "matching_checks": {
     "possible_duplicate_people": 0,

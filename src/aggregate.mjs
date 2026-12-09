@@ -39,8 +39,24 @@ const entries = JSON.parse(fs.readFileSync(INPUT, 'utf8'));
 const provenance = entries.find((e) => e && e['@type'] === 'Dataset');
 const people = entries.filter((e) => e && e['@type'] !== 'Dataset' && e.person?.['@id']);
 
+// The source files, in the order the dashboard lists them. Keyed by the CLI's dataSource.
+const SOURCES = [
+  { key: 'salesforce_npsp', file: 'donors_npsp_export.csv', label: 'Donations', system: 'Salesforce NPSP' },
+  { key: 'mailchimp_subscribed', file: 'newsletter_subscribed.csv', label: 'Newsletter: subscribed', system: 'Mailchimp' },
+  { key: 'mailchimp_unsubscribed', file: 'newsletter_unsubscribed.csv', label: 'Newsletter: unsubscribed', system: 'Mailchimp' },
+  { key: 'mailchimp_cleaned', file: 'newsletter_cleaned.csv', label: 'Newsletter: bounced (cleaned)', system: 'Mailchimp' },
+  { key: 'eventbrite', file: 'eventbrite_attendee_summary.csv', label: 'Event orders', system: 'Eventbrite' },
+  { key: 'reader_pulse_nps', file: 'reader_pulse_nps.csv', label: 'Reader pulse (NPS survey)', system: 'Survey tool' },
+  { key: 'reader_survey', file: 'reader_survey_responses.csv', label: 'Reader survey', system: 'Google Forms' },
+  { key: 'reader_survey_shortform', file: 'reader_survey_responses_shortform.csv', label: 'Reader survey (short form)', system: 'Google Forms' },
+  { key: 'wordpress_comments', file: 'wp_comments_export.csv', label: 'Website comments', system: 'WordPress' },
+];
+const bySource = Object.fromEntries(SOURCES.map((s) => [s.key, { records: 0, known: 0, unknown: 0 }]));
+
 const n = {
   known: 0, unknown: 0,
+  neverGivenByChannelCount: { 0: 0, 1: 0, 2: 0, '3+': 0 },
+  surveyInvite: 0, surveyUnsubOrBounced: 0, surveySubscribed: 0,
   reachable: 0, bounced: 0, unsubscribed: 0,
   byChannelCount: { 0: 0, 1: 0, 2: 0, '3+': 0 },
   channelSize: Object.fromEntries(CHANNELS.map((c) => [c, 0])),
@@ -52,11 +68,15 @@ const normalized = new Map(); // near-duplicate check: normalized address -> num
 
 for (const e of people) {
   const email = (e.person.primaryEmail ?? '').trim().toLowerCase();
+  const actions = [].concat(e.action ?? []).filter(Boolean);
+  const sources = new Set(actions.map((a) => a.dataSource));
+  // Per-file table: every record the CLI read, and each person once per file they appear in.
+  for (const a of actions) if (bySource[a.dataSource]) bySource[a.dataSource].records++;
+  for (const s of sources) if (bySource[s]) bySource[s][email ? 'known' : 'unknown']++;
+
   if (!email) { n.unknown++; continue; }
   n.known++;
 
-  const actions = [].concat(e.action ?? []).filter(Boolean);
-  const sources = new Set(actions.map((a) => a.dataSource));
   const channels = new Set(actions.map((a) => CHANNEL_BY_ACTION[a.actionType]).filter(Boolean));
 
   const active = channels.has('newsletter');
@@ -72,6 +92,7 @@ for (const e of people) {
 
   const gave = channels.has('donors');
   if (gave) n.givers++;
+  else n.neverGivenByChannelCount[k]++;
   if (!gave && channels.size >= 2) n.neverGiven2plus++;
   if (!gave && channels.size >= 3) n.neverGiven3plus++;
 
@@ -81,6 +102,12 @@ for (const e of people) {
     if (active) n.attendeesSubscribed++;
     else if (bounced || unsubscribed) n.attendeesUnsubOrBounced++;
     else n.inviteAttendees++;
+  }
+  // Survey takers who are not active subscribers: same rules as the event invitation.
+  if (channels.has('surveys')) {
+    if (active) n.surveySubscribed++;
+    else if (bounced || unsubscribed) n.surveyUnsubOrBounced++;
+    else n.surveyInvite++;
   }
 
   // Near duplicates: the same mailbox written differently (Gmail ignores dots; +tags are aliases).
@@ -135,12 +162,21 @@ const aggregates = {
       comments: 'Posted an approved comment',
     },
     people_per_channel: Object.fromEntries(CHANNELS.map((c) => [c, cell(`channels.people_per_channel.${c}`, n.channelSize[c])])),
-    known_people_by_channel_count: [
-      { channels: '0', people: cell('channels.by_count.0', n.byChannelCount[0]), note: 'Only unsubscribed, bounced or an unclosed gift' },
-      { channels: '1', people: cell('channels.by_count.1', n.byChannelCount[1]) },
-      { channels: '2', people: cell('channels.by_count.2', n.byChannelCount[2]) },
-      { channels: '3+', people: cell('channels.by_count.3+', n.byChannelCount['3+']) },
-    ],
+    known_people_by_channel_count: ['0', '1', '2', '3+'].map((k) => ({
+      channels: k,
+      people: cell(`channels.by_count.${k}.people`, n.byChannelCount[k]),
+      never_given: cell(`channels.by_count.${k}.never_given`, n.neverGivenByChannelCount[k]),
+      ...(k === '0' ? { note: 'Only unsubscribed, bounced or an unclosed gift' } : {}),
+    })),
+  },
+  files: {
+    note: 'Records are rows the CLI read. People counts each person once per file; a person in several files appears in each. The CLI skips exact duplicate rows (108 in the comments export).',
+    rows: SOURCES.map((s) => ({
+      file: s.file, label: s.label, system: s.system,
+      records: cell(`files.${s.key}.records`, bySource[s.key].records),
+      known_people: cell(`files.${s.key}.known_people`, bySource[s.key].known),
+      unknown_people_estimate: cell(`files.${s.key}.unknown_people_estimate`, bySource[s.key].unknown),
+    })),
   },
   never_given: {
     givers: cell('never_given.givers', n.givers),
@@ -154,6 +190,12 @@ const aggregates = {
     attendees_already_subscribed: cell('welcome_invitation.attendees_already_subscribed', n.attendeesSubscribed),
     note: 'An invitation to subscribe. Registering for an event is not consent to a newsletter.',
   },
+  survey_invitation: {
+    takers_not_subscribed: cell('survey_invitation.takers_not_subscribed', n.surveyInvite),
+    takers_left_out_unsubscribed_or_bounced: cell('survey_invitation.takers_left_out_unsubscribed_or_bounced', n.surveyUnsubOrBounced),
+    takers_already_subscribed: cell('survey_invitation.takers_already_subscribed', n.surveySubscribed),
+    note: 'An invitation to subscribe. Answering a survey is not consent to a newsletter.',
+  },
   matching_checks: {
     possible_duplicate_people: cell('matching_checks.possible_duplicate_people', possibleDuplicatePeople),
     note: 'Known people whose address matches another after removing Gmail dots and +tags. Not merged; one-letter typos are not checked. The low end of the range may be high by up to this many.',
@@ -163,6 +205,22 @@ const aggregates = {
 
 fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
 fs.writeFileSync(OUTPUT, JSON.stringify(aggregates, null, 2) + '\n');
+
+// Copy the numbers into the dashboard, so the page needs no network request to load them.
+const DASHBOARD = path.join(root, 'dashboard/index.html');
+const START = '<script id="aggregates" type="application/json">';
+const END = '</script>';
+let dashboardUpdated = false;
+if (fs.existsSync(DASHBOARD)) {
+  const html = fs.readFileSync(DASHBOARD, 'utf8');
+  const i = html.indexOf(START);
+  const j = i === -1 ? -1 : html.indexOf(END, i);
+  if (i !== -1 && j !== -1) {
+    const json = JSON.stringify(aggregates).replace(/</g, '\\u003c');
+    fs.writeFileSync(DASHBOARD, html.slice(0, i + START.length) + json + html.slice(j));
+    dashboardUpdated = true;
+  }
+}
 
 console.log(`known people\t${n.known}`);
 console.log(`unknown people (estimate)\t~${n.unknown}`);
@@ -175,4 +233,7 @@ console.log(`attendees to invite / left out (unsub or bounced) / already subscri
 console.log(`reachable / bounced / unsubscribed\t${n.reachable} / ${n.bounced} / ${n.unsubscribed}`);
 console.log(`possible duplicate people (dots, +tags)\t${possibleDuplicatePeople}`);
 console.log(`suppressed cells (<${MIN_CELL})\t${suppressed.length ? suppressed.join(', ') : 'none'}`);
-console.log(`wrote ${path.relative(root, OUTPUT)}`);
+console.log(`survey takers to invite / left out (unsub or bounced) / already subscribed\t${n.surveyInvite} / ${n.surveyUnsubOrBounced} / ${n.surveySubscribed}`);
+console.log(`never given by channel count 0/1/2/3+\t${n.neverGivenByChannelCount[0]} / ${n.neverGivenByChannelCount[1]} / ${n.neverGivenByChannelCount[2]} / ${n.neverGivenByChannelCount['3+']}`);
+for (const s of SOURCES) console.log(`  ${s.file}\trecords ${bySource[s.key].records}, known ${bySource[s.key].known}, unknown ~${bySource[s.key].unknown}`);
+console.log(`wrote ${path.relative(root, OUTPUT)}${dashboardUpdated ? ' and the numbers in dashboard/index.html' : ''}`);

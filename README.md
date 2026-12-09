@@ -32,6 +32,9 @@ This repo does not include the CLI. It was tested with **version 2.3.0**.
 | `scripts/prepare-csvs.mjs` | Cleans the exports and joins them into one file for the CLI. Prints counts only. |
 | `scripts/run-schema-mapping.sh` | Runs the CLI. Prints only exit codes and summary counts. |
 | `scripts/count-*.mjs` | Counts-only reports: people, overlaps, people who have never given |
+| `src/aggregate.mjs` | Writes `output/aggregates.json` (counts only) and copies those numbers into the dashboard |
+| `src/export-people.mjs` | Writes `cli-work/people.csv`, with names and emails, for the dashboard's segment downloads. Stays on your computer. |
+| `dashboard/index.html` | The dashboard. One file, no outside scripts, and blocked from making any network request. |
 | `.claude/settings.json` | Blocks the assistant from opening the raw data, CLI output or CLI logs |
 | `cli-work/` | Everything the CLI writes. Not committed. |
 
