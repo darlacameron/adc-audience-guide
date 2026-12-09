@@ -106,7 +106,7 @@
 <main>
   <p class="muted small">Audience Data Commons case study</p>
   <h1>Who shows up for the Kestrel Ledger but hasn't given?</h1>
-  <p class="muted">Readers who already reach the newsroom through more than one channel, such as the newsletter, events, surveys and comments, but have never donated. They are the first people to ask.</p>
+  <p class="muted">This analysis combines data files to help you identify readers who already follow the newsroom through more than one channel but have never donated. They are the first people to ask.</p>
 
   <div class="notice" role="note">
     <strong>The Kestrel Ledger is a fictional newsroom, and every record behind this page is fake.</strong>
@@ -114,9 +114,9 @@
   </div>
 
   <section class="card" aria-labelledby="range-h">
-    <h2 id="range-h" class="muted small" style="font-weight:600">Audience size</h2>
-    <p class="hero">You have at least <strong id="range-low">–</strong> people in your audience and as many as <strong id="range-high">–</strong>.</p>
-    <p class="small muted"><span id="range-known">–</span> people have a usable email address. Another <span id="range-unknown">–</span> records have none, such as survey answers left without an email. The high end assumes each of those records is a different person, so it is an estimate: someone who answered twice without an email is counted twice.</p>
+    <h2 id="range-h" class="muted small" style="font-weight:600">Who you can reach</h2>
+    <p class="hero">You can reach <strong id="reach-count">–</strong> people in your audience by email.</p>
+    <p class="small muted">That counts people with an address that hasn't bounced or unsubscribed. You can't email about <span id="cant-reach">–</span> more: <span id="cant-bounced">–</span> addresses bounced, <span id="cant-unsub">–</span> people unsubscribed, and <span id="cant-unknown">–</span> records have no usable email, such as survey answers left without one. That last figure is an estimate: someone who answered twice without an email is counted twice.</p>
   </section>
 
   <section aria-labelledby="targets-h">
@@ -158,17 +158,6 @@
     <p class="small muted" id="channels-zero" style="margin-top:10px"></p>
   </section>
 
-  <section class="card" aria-labelledby="files-h">
-    <h2 id="files-h">What's in each file</h2>
-    <p class="small muted" id="files-note"></p>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>File</th><th class="num">Records</th><th class="num">With email</th><th class="num">No email (est.)</th></tr></thead>
-        <tbody id="files-body"></tbody>
-      </table>
-    </div>
-  </section>
-
   <section class="card" aria-labelledby="dl-h">
     <h2 id="dl-h">Download segments</h2>
     <p>For staff who have the newsroom's local people file (<code>cli-work/people.csv</code>, made by <code>src/export-people.mjs</code>). Choose it below. Your browser reads it on this computer: nothing is uploaded, and this page is blocked from making any network request.</p>
@@ -195,6 +184,17 @@
       </div>
     </div>
     <p class="small muted" style="margin-top:14px"><strong>Invitations, not list adds.</strong> Coming to an event or answering a survey is not consent to a newsletter: send these people an invitation to subscribe. Delete each downloaded file once it's in your email tool, and don't email it or post it in chat.</p>
+  </section>
+
+  <section class="card" aria-labelledby="files-h">
+    <h2 id="files-h">What's in each file</h2>
+    <p class="small muted" id="files-note"></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>File</th><th class="num">Records</th><th class="num">With email</th><th class="num">No email (est.)</th></tr></thead>
+        <tbody id="files-body"></tbody>
+      </table>
+    </div>
   </section>
 
   <section class="card" aria-labelledby="def-h">
@@ -231,13 +231,14 @@
   const text = (id, v) => { $(id).textContent = v; };
   const td = (content, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = content; return c; };
 
-  if (!A.audience_range) { text('range-low', '?'); text('range-high', '?'); return; }
+  if (!A.reach) { text('reach-count', '?'); return; }
 
-  // Range
-  text('range-low', fmt(A.audience_range.at_least));
-  text('range-high', fmt(A.audience_range.as_many_as));
-  text('range-known', fmt(A.audience_range.at_least));
-  text('range-unknown', est(A.audience_range.unknown_estimate));
+  // Who you can reach
+  text('reach-count', fmt(A.reach.reachable_by_email));
+  text('cant-reach', est(A.reach.cannot_reach_estimate).replace(/^~/, ''));
+  text('cant-bounced', fmt(A.reach.address_bounced));
+  text('cant-unsub', fmt(A.reach.unsubscribed));
+  text('cant-unknown', est(A.reach.no_usable_email_estimate));
 
   // Tiles
   text('kpi-2plus', fmt(A.never_given.two_or_more_channels));
