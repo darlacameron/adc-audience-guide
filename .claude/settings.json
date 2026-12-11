@@ -4,6 +4,9 @@
       "Read(./data/raw/**)",
       "Read(./cli-work/**)",
       "Read(./schema-mapping-cli/logging/**)",
+      "Bash(*data/raw*)",
+      "Bash(*cli-work*)",
+      "Bash(*schema-mapping-cli/logging*)",
       "Bash(sqlite3:*)"
     ]
   }
